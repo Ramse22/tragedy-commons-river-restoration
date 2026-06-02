@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salle d'attente</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>🌊 Tragédie des Communs</h1>
+    <span class="room-badge" id="headerCode">—</span>
+  </header>
+
+  <div class="container" style="padding-top:1.5rem;">
+
+    <div id="errorMsg" class="alert alert--danger" style="display:none;"></div>
+
+    <div class="card">
+      <div class="card__title">Salle d'attente</div>
+      <p style="margin-bottom:.75rem;color:var(--muted);font-size:.93rem;">
+        Code de la salle : <strong id="roomCodeDisplay">—</strong> &nbsp;
+        <button class="btn btn--sm btn--outline" id="copyCodeBtn2">📋 Copier</button>
+      </p>
+      <p style="font-size:.9rem;color:var(--muted);">En attente de joueurs…</p>
+
+      <div style="margin-top:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <strong>Joueurs connectés (<span id="playerCount">0</span>)</strong>
+        </div>
+        <ul class="player-list" id="playerList"></ul>
+      </div>
+    </div>
+
+    <!-- Facilitator panel -->
+    <div class="card" id="facilitatorPanel" style="display:none;">
+      <div class="card__title">Panneau facilitateur</div>
+      <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem;">
+        Minimum 2 joueurs pour démarrer. La partie compte <strong>5 tours</strong>.
+      </p>
+      <button class="btn btn--primary btn--full" id="startGameBtn" disabled>
+        ▶ Démarrer la partie
+      </button>
+    </div>
+
+    <!-- Player waiting -->
+    <div class="card" id="playerWaitPanel">
+      <div class="card__title">En attente du démarrage…</div>
+      <div class="waiting-msg">
+        <div class="spinner"></div>
+        Le facilitateur va bientôt lancer la partie.
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>

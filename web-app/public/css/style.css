@@ -1,0 +1,323 @@
+/* ─── Custom properties ─────────────────────────────────────────────────────── */
+:root {
+  --level-0: #8B0000;
+  --level-1: #DC143C;
+  --level-2: #e6c200;
+  --level-3: #90EE90;
+  --level-4: #228B22;
+  --level-0-text: #fff;
+  --level-1-text: #fff;
+  --level-2-text: #000;
+  --level-3-text: #000;
+  --level-4-text: #fff;
+
+  --primary: #1a6e4f;
+  --primary-light: #e8f5f0;
+  --accent: #2563eb;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --border: #d1d5db;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ─── Reset ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ─── Layout ─────────────────────────────────────────────────────────────────── */
+.container { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem; }
+.container--wide { max-width: 960px; }
+
+header.site-header {
+  background: var(--primary);
+  color: #fff;
+  padding: .75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+header.site-header h1 { font-size: 1.15rem; font-weight: 700; }
+header.site-header .room-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,.2);
+  border-radius: 6px;
+  padding: .25rem .7rem;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+/* ─── Cards ─────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 1rem; }
+.card__title { font-size: 1.1rem; font-weight: 700; margin-bottom: .75rem; color: var(--primary); }
+
+/* ─── Forms ──────────────────────────────────────────────────────────────────── */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-weight: 600; margin-bottom: .35rem; font-size: .9rem; }
+.form-group input[type="text"],
+.form-group input[type="number"] {
+  width: 100%;
+  padding: .6rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 1rem;
+  transition: border-color .15s;
+}
+.form-group input:focus { outline: none; border-color: var(--primary); }
+
+/* ─── Buttons ────────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .6rem 1.25rem;
+  border: none;
+  border-radius: 7px;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:not(:disabled):active { transform: scale(.97); }
+.btn--primary { background: var(--primary); color: #fff; }
+.btn--primary:not(:disabled):hover { background: #155a3e; }
+.btn--accent { background: var(--accent); color: #fff; }
+.btn--accent:not(:disabled):hover { background: #1d4ed8; }
+.btn--danger { background: var(--danger); color: #fff; }
+.btn--outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn--outline:not(:disabled):hover { background: var(--primary-light); }
+.btn--sm { padding: .35rem .75rem; font-size: .82rem; }
+.btn--full { width: 100%; }
+.btn--vote-yes { background: #16a34a; color: #fff; min-width: 120px; }
+.btn--vote-no  { background: var(--danger); color: #fff; min-width: 120px; }
+
+/* ─── HUD (top bar during game) ─────────────────────────────────────────────── */
+.hud {
+  background: var(--primary);
+  color: #fff;
+  padding: .5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  align-items: center;
+  font-size: .88rem;
+}
+.hud__item { display: flex; align-items: center; gap: .35rem; }
+.hud__label { opacity: .8; }
+.hud__value { font-weight: 700; font-size: 1rem; }
+.hud__badge {
+  background: rgba(255,255,255,.2);
+  border-radius: 5px;
+  padding: .15rem .55rem;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.hud__badge--tax { background: #dc2626; }
+
+/* ─── River state card ───────────────────────────────────────────────────────── */
+.river-state {
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+  font-size: 1rem;
+  margin: .75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+.river-state--0 { background: var(--level-0); color: var(--level-0-text); }
+.river-state--1 { background: var(--level-1); color: var(--level-1-text); }
+.river-state--2 { background: var(--level-2); color: var(--level-2-text); }
+.river-state--3 { background: var(--level-3); color: var(--level-3-text); }
+.river-state--4 { background: var(--level-4); color: var(--level-4-text); }
+.river-state__sub { font-weight: 400; font-size: .9rem; opacity: .85; }
+
+/* ─── Budget breakdown ───────────────────────────────────────────────────────── */
+.budget-breakdown {
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: .75rem 0;
+}
+.budget-breakdown__row {
+  display: flex;
+  justify-content: space-between;
+  padding: .3rem 0;
+  border-bottom: 1px solid rgba(0,0,0,.07);
+  font-size: .93rem;
+}
+.budget-breakdown__row:last-child { border-bottom: none; font-weight: 700; font-size: 1rem; }
+.budget-breakdown__val--pos { color: #16a34a; }
+.budget-breakdown__val--neg { color: var(--danger); }
+
+/* ─── Contribution slider ───────────────────────────────────────────────────── */
+.contrib-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.contrib-display {
+  font-size: 2.5rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--primary);
+}
+.contrib-display span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  height: 6px;
+}
+
+/* ─── Player list ────────────────────────────────────────────────────────────── */
+.player-list { list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+.player-list__item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: var(--primary-light);
+  border-radius: 7px;
+  font-size: .93rem;
+}
+.player-list__item--disconnected { opacity: .5; }
+.player-list__dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex-shrink: 0;
+}
+.player-list__dot--off { background: var(--muted); }
+.player-list__name { flex: 1; }
+.player-list__badge {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 4px;
+  padding: .1rem .45rem;
+  font-size: .75rem;
+}
+
+/* ─── Chat ───────────────────────────────────────────────────────────────────── */
+.chat-window {
+  height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: .75rem;
+  background: #fafaf9;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+.chat-msg { font-size: .9rem; }
+.chat-msg__name { font-weight: 700; color: var(--primary); }
+.chat-msg--system { color: var(--muted); font-style: italic; font-size: .82rem; }
+.chat-input-row { display: flex; gap: .5rem; margin-top: .5rem; }
+.chat-input-row input { flex: 1; }
+
+/* ─── Progress bar ───────────────────────────────────────────────────────────── */
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: .4rem 0;
+}
+.progress-bar__fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+  transition: width .4s ease;
+}
+
+/* ─── Waiting indicator ─────────────────────────────────────────────────────── */
+.waiting-msg {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--muted);
+  font-size: .92rem;
+  margin-top: .5rem;
+}
+.spinner {
+  width: 18px; height: 18px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Tabs / sections ────────────────────────────────────────────────────────── */
+.section { display: none; }
+.section--active { display: block; }
+
+/* ─── Alert ──────────────────────────────────────────────────────────────────── */
+.alert {
+  padding: .7rem 1rem;
+  border-radius: 7px;
+  font-size: .9rem;
+  margin-bottom: .75rem;
+}
+.alert--warn { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; }
+.alert--info { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0c4a6e; }
+.alert--danger { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
+
+/* ─── Room code display ─────────────────────────────────────────────────────── */
+.room-code-display {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: var(--primary);
+  text-align: center;
+  padding: 1rem;
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  border: 2px dashed var(--primary);
+  margin: .75rem 0;
+}
+.room-code-hint { text-align: center; color: var(--muted); font-size: .85rem; }
+
+/* ─── Final results table ────────────────────────────────────────────────────── */
+.results-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.results-table th {
+  background: var(--primary);
+  color: #fff;
+  padding: .5rem .75rem;
+  text-align: left;
+}
+.results-table td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); }
+.results-table tr:nth-child(even) td { background: var(--primary-light); }
+
+/* ─── Divider ────────────────────────────────────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  header.site-header { flex-wrap: wrap; }
+  .hud { font-size: .8rem; }
+  .contrib-display { font-size: 2rem; }
+}

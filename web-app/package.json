@@ -1,0 +1,18 @@
+{
+  "name": "tragedy-commons-river-restoration",
+  "version": "1.0.0",
+  "description": "Tragédie des Communs - Restauration du cours d'eau",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.18.3",
+    "socket.io": "^4.7.4",
+    "uuid": "^9.0.0"
+  }
+}

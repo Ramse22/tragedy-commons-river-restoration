@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tragédie des Communs</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .landing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 540px) {
+      .landing-grid { grid-template-columns: 1fr; }
+    }
+    .landing-card {
+      cursor: pointer;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: border-color .2s, box-shadow .2s, transform .1s;
+      user-select: none;
+    }
+    .landing-card:hover {
+      border-color: var(--primary, #3a7bd5);
+      box-shadow: 0 4px 18px rgba(58,123,213,.18);
+      transform: translateY(-2px);
+    }
+    .landing-card__icon { margin-bottom: .75rem; }
+    .landing-card__icon img { width: 3rem; height: 3rem; }
+    .landing-card__title { font-size: 1.25rem; font-weight: 700; margin-bottom: .35rem; }
+    .landing-card__sub { font-size: .9rem; color: var(--muted, #8a8fa8); }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .9rem;
+      color: var(--muted, #8a8fa8);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 1.25rem;
+      text-decoration: none;
+    }
+    .btn-back:hover { color: var(--primary, #3a7bd5); }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: .75rem 0 1.25rem;
+    }
+    @media (max-width: 480px) {
+      .mode-cards { grid-template-columns: 1fr; }
+    }
+    .mode-card {
+      cursor: pointer;
+      padding: 1rem;
+      border-radius: var(--radius, 10px);
+      border: 2px solid var(--border, #2e3250);
+      transition: border-color .15s, background .15s;
+    }
+    .mode-card:hover { border-color: var(--primary, #3a7bd5); }
+    .mode-card--selected {
+      border-color: var(--primary, #3a7bd5);
+      background: rgba(58,123,213,.1);
+    }
+    .mode-card__icon { margin-bottom: .4rem; }
+    .mode-card__icon img { width: 1.6rem; height: 1.6rem; }
+    .mode-card__label { font-weight: 700; font-size: 1rem; margin-bottom: .3rem; }
+    .mode-card__desc { font-size: .82rem; color: var(--muted, #8a8fa8); line-height: 1.4; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: .88rem; margin-bottom: .35rem; color: var(--muted, #8a8fa8); }
+
+    .hero-intro {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--muted, #8a8fa8);
+      font-size: .95rem;
+    }
+
+    .card__title img { width: 1.2em; height: 1.2em; vertical-align: middle; margin-right: .25rem; }
+
+    .site-header { padding: 1.1rem 1.5rem; }
+    .site-header h1 { font-size: 1.6rem; }
+    .header-icon { width: 2rem; height: 2rem; vertical-align: middle; margin-right: .5rem; filter: brightness(0) invert(1); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>
+      <img src="/icons/river.png" class="header-icon" alt="">
+      Tragédie des Communs
+    </h1>
+  </header>
+
+  <div class="container">
+
+    <!-- Section 1 — Landing -->
+    <div id="sectionLanding">
+      <p class="hero-intro">Bienvenue dans le jeu de simulation sur la gestion des ressources communes.</p>
+      <div class="landing-grid">
+        <div class="card landing-card" id="btnGoJoin">
+          <div class="landing-card__icon"><img src="/icons/gamepad.png" alt=""></div>
+          <div class="landing-card__title">Rejoindre une partie</div>
+          <div class="landing-card__sub">Entrez le code et votre nom</div>
+        </div>
+        <div class="card landing-card" id="btnGoHost">
+          <div class="landing-card__icon"><img src="/icons/cloud-gaming.png" alt=""></div>
+          <div class="landing-card__title">Héberger une partie</div>
+          <div class="landing-card__sub">Créez une salle et choisissez votre rôle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 — Join form -->
+    <div id="sectionJoin" style="display:none;">
+      <button class="btn-back">← Retour</button>
+      <div class="card">
+        <div class="card__title">
+          <img src="/icons/gamepad.png" alt=""> Rejoindre une partie
+        </div>
+        <div class="form-group">
+          <label for="joinName">Votre prénom</label>
+          <input class="input" type="text" id="joinName" placeholder="Entrez votre prénom" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="joinCode">Code de la salle</label>
+          <input class="input" type="text" id="joinCode" placeholder="XXXXXX" maxlength="6"
+            style="text-transform:uppercase;letter-spacing:.12em;" autocomplete="off">
+        </div>
+        <button class="btn btn--primary btn--full" id="joinBtn">Rejoindre</button>
+        <div id="joinError" class="alert alert--error" style="display:none;margin-top:.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- Section 3 — Host form -->
+    <div id="sectionHost" style="display:none;">
+      <button class="btn-back">← Retour</button>
+      <div class="card">
+        <div class="card__title">
+          <img src="/icons/cloud-gaming.png" alt=""> Héberger une partie
+        </div>
+        <div class="form-group">
+          <label for="hostName">Votre prénom</label>
+          <input class="input" type="text" id="hostName" placeholder="Entrez votre prénom" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Votre rôle dans la partie</label>
+          <div class="mode-cards">
+            <div class="mode-card mode-card--selected" data-mode="player">
+              <input type="radio" name="hostMode" value="player" checked style="display:none;">
+              <div class="mode-card__icon"><img src="/icons/gamepad.png" alt=""></div>
+              <div class="mode-card__label">Joueur</div>
+              <div class="mode-card__desc">Je participe au jeu avec les autres. Je garde le contrôle du rythme.</div>
+            </div>
+            <div class="mode-card" data-mode="observer">
+              <input type="radio" name="hostMode" value="observer" style="display:none;">
+              <div class="mode-card__icon"><img src="/icons/eye.png" alt=""></div>
+              <div class="mode-card__label">Observateur</div>
+              <div class="mode-card__desc">Je supervise sans jouer. Je vois tout mais n'apparais pas dans les résultats.</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn--primary btn--full" id="hostBtn">Créer la salle</button>
+        <div id="hostError" class="alert alert--error" style="display:none;margin-top:.75rem;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Flaticon attribution (required by license) -->
+  <div style="display:none;" aria-hidden="true">
+    Cloud gaming icons created by Ahmad Roaayala - Flaticon
+  </div>
+
+  <div style="position:fixed;bottom:1.5rem;left:0;right:0;text-align:center;pointer-events:none;">
+    <img src="/icons/ENSRennes-Universit%C3%A9%20de%20Rennes.png"
+         style="height:5rem;filter:invert(27%) sepia(51%) saturate(500%) hue-rotate(115deg) brightness(60%);"
+         alt="ENS Rennes — Université de Rennes">
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/lobby.js"></script>
+</body>
+</html>

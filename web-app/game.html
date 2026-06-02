@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tragédie des Communs – Jeu</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .fac-panel {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #1a1a2e;
+      color: #fff;
+      padding: .6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      z-index: 100;
+      box-shadow: 0 -2px 8px rgba(0,0,0,.25);
+    }
+    .fac-panel__title { font-weight: 700; font-size: .9rem; opacity: .8; display: flex; align-items: center; gap: .4rem; }
+    .site-header { padding: 1.1rem 1.5rem; }
+    .site-header h1 { font-size: 1.6rem; }
+    .header-icon { width: 2rem; height: 2rem; vertical-align: middle; margin-right: .5rem; filter: brightness(0) invert(1); }
+    .icon { display: inline-block; vertical-align: middle; }
+    .icon img { width: 1.1em; height: 1.1em; vertical-align: middle; }
+    .icon--lg img { width: 1.4em; height: 1.4em; }
+    .header-icon { width: 1.5rem; height: 1.5rem; vertical-align: middle; margin-right: .4rem; }
+    .ens-logo { height: 2rem; margin-left: auto; }
+    .card__title .icon img { width: 1em; height: 1em; }
+  </style>
+</head>
+<body style="padding-bottom:60px">
+  <header class="site-header">
+    <h1>
+      <img src="/icons/river.png" class="header-icon" alt="">
+      Tragédie des Communs
+    </h1>
+    <span class="room-badge" id="headerCode">—</span>
+    <img src="/icons/ENSRennes-Universit%C3%A9%20de%20Rennes.png" class="ens-logo" alt="ENS Rennes">
+  </header>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud__item">
+      <span class="hud__label">Tour</span>
+      <span class="hud__value" id="hudRound">—</span>
+    </div>
+    <div class="hud__item" id="hudBudgetItem">
+      <span class="hud__label">Budget</span>
+      <span class="hud__value" id="hudBudget">— UM</span>
+    </div>
+    <div class="hud__item" id="hudTaxWrap" style="display:none;">
+      <span class="hud__badge hud__badge--tax">
+        <img src="/icons/fee-receipt.png" style="width:1em;height:1em;vertical-align:middle;margin-right:.25rem;" alt=""> Taxe active
+      </span>
+    </div>
+    <div class="hud__item" style="margin-left:auto;">
+      <span class="hud__label" id="hudPhaseName" style="font-style:italic;"></span>
+    </div>
+  </div>
+
+  <div class="container container--wide" style="padding-top:1.25rem;">
+
+    <!-- CONTRIBUTION phase -->
+    <div id="phaseContribution" class="section">
+      <div class="card">
+        <div class="card__title">Tour <span class="round-num"></span> — Contribution</div>
+        <div id="taxWarning" class="alert alert--warn" style="display:none;">
+          <img src="/icons/fee-receipt.png" style="width:1.1em;height:1.1em;vertical-align:middle;margin-right:.3rem;" alt="">
+          La taxe est active : une contribution minimale de <strong>4 UM</strong> est requise.
+          Si vous contribuez moins et que votre budget le permet, vous recevrez une amende de 4 UM.
+        </div>
+        <p style="margin:.5rem 0 1rem;color:var(--muted);font-size:.93rem;">
+          Choisissez le montant que vous souhaitez contribuer à la restauration du cours d'eau.
+          Votre budget actuel : <strong id="contribBudget">—</strong> UM.
+        </p>
+        <div class="contrib-wrap">
+          <div class="contrib-display">
+            <span id="contribVal">0</span> <span>UM</span>
+          </div>
+          <input type="range" id="contribSlider" min="0" max="10" value="0" step="1">
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);">
+            <span>0 UM</span>
+            <span id="contribMax">10 UM (max)</span>
+          </div>
+        </div>
+        <button class="btn btn--primary btn--full" id="submitContribBtn" style="margin-top:1.25rem;">
+          Confirmer ma contribution
+        </button>
+        <div id="contribWaiting" class="waiting-msg" style="display:none;margin-top:.75rem;">
+          <div class="spinner"></div>
+          <span id="contribWaitingText">En attente des autres joueurs…</span>
+        </div>
+        <div class="progress-bar" style="margin-top:.75rem;">
+          <div class="progress-bar__fill" id="contribProgress" style="width:0%"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);text-align:center;" id="contribProgressLabel"></p>
+      </div>
+    </div>
+
+    <!-- VOTE phase -->
+    <div id="phaseVote" class="section">
+      <div class="card">
+        <div class="card__title">Tour <span class="round-num"></span> — Vote sur la taxe</div>
+        <p style="margin-bottom:1rem;font-size:.93rem;">
+          Votez pour ou contre l'instauration d'une <strong>contribution minimale de 4 UM</strong>.
+          Si la majorité vote <em>Oui</em> (≥ 50 %), la taxe sera active dès ce tour et pour les suivants.
+        </p>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;" id="voteButtons">
+          <button class="btn btn--vote-yes" id="voteYesBtn">Oui</button>
+          <button class="btn btn--vote-no"  id="voteNoBtn">Non</button>
+        </div>
+        <div id="voteWaiting" class="waiting-msg" style="display:none;margin-top:.75rem;">
+          <div class="spinner"></div>
+          <span id="voteWaitingText">En attente des autres votes…</span>
+        </div>
+        <div class="progress-bar" style="margin-top:.75rem;">
+          <div class="progress-bar__fill" id="voteProgress" style="width:0%"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);text-align:center;" id="voteProgressLabel"></p>
+      </div>
+    </div>
+
+    <!-- DISCUSSION phase -->
+    <div id="phaseDiscussion" class="section">
+      <div class="card">
+        <div class="card__title">Tour <span class="round-num"></span> — Discussion</div>
+        <p style="margin-bottom:.75rem;font-size:.93rem;color:var(--muted);">
+          Discutez avec les autres joueurs avant de décider vos contributions.
+          Cliquez sur <strong>Prêt</strong> quand vous avez terminé.
+        </p>
+        <div class="chat-window" id="chatWindow"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Votre message…" maxlength="500">
+          <button class="btn btn--accent" id="chatSendBtn">Envoyer</button>
+        </div>
+        <hr class="divider">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+          <div>
+            <span id="readyCount">0</span>/<span id="readyTotal">0</span> joueurs prêts
+            <div class="progress-bar" style="margin-top:.35rem;min-width:200px;">
+              <div class="progress-bar__fill" id="readyProgress" style="width:0%"></div>
+            </div>
+          </div>
+          <button class="btn btn--primary" id="readyBtn">Je suis prêt</button>
+        </div>
+        <div id="facDiscussionControls" style="display:none;margin-top:.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- RESULTS phase -->
+    <div id="phaseResults" class="section">
+      <div class="card">
+        <div class="card__title">Tour <span class="round-num"></span> — Résultats</div>
+        <div id="voteResultNotice" class="alert" style="display:none;"></div>
+        <div id="riverCard" class="river-state">
+          <div id="riverLabel">—</div>
+          <div class="river-state__sub" id="riverBonus">—</div>
+        </div>
+        <p style="font-size:.9rem;margin-bottom:.5rem;">
+          Contribution totale du groupe : <strong id="resultsTotal">—</strong> UM
+          &nbsp;/&nbsp; Objectif niveau 3 : <strong id="resultsTarget">—</strong> UM
+        </p>
+        <div class="budget-breakdown">
+          <div class="budget-breakdown__row">
+            <span>Budget avant contribution</span>
+            <span id="rbBefore">— UM</span>
+          </div>
+          <div class="budget-breakdown__row">
+            <span>Votre contribution</span>
+            <span id="rbContrib" class="budget-breakdown__val--neg">− — UM</span>
+          </div>
+          <div class="budget-breakdown__row" id="rbFineRow" style="display:none;">
+            <span>Amende (taxe non respectée)</span>
+            <span id="rbFine" class="budget-breakdown__val--neg">− — UM</span>
+          </div>
+          <div class="budget-breakdown__row">
+            <span>Bonus/Malus écologique</span>
+            <span id="rbBonus">— UM</span>
+          </div>
+          <div class="budget-breakdown__row">
+            <span>Budget après ce tour</span>
+            <span id="rbAfter">— UM</span>
+          </div>
+        </div>
+        <div id="allPlayersSummary" style="display:none;margin-top:.75rem;">
+          <strong style="font-size:.9rem;">Résumé pour tous les joueurs :</strong>
+          <table class="results-table" style="margin-top:.5rem;">
+            <thead><tr><th>Joueur</th><th>Contribution</th><th>Amende</th><th>Budget final</th></tr></thead>
+            <tbody id="allPlayersTbody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn--primary btn--full" id="ackResultsBtn" style="margin-top:1rem;">
+          Continuer →
+        </button>
+        <button class="btn btn--outline btn--full" id="facResultsForceBtn" style="display:none;margin-top:.75rem;border-color:#f39c12;color:#f39c12;">
+          <img src="/icons/forward.png" style="width:1.1em;height:1.1em;vertical-align:middle;margin-right:.3rem;filter:invert(70%) sepia(80%) saturate(500%) hue-rotate(0deg);" alt="">
+          Forcer le passage (tous les joueurs)
+        </button>
+        <div id="resultsWaiting" class="waiting-msg" style="display:none;margin-top:.5rem;">
+          <div class="spinner"></div>
+          En attente des autres joueurs…
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL RESULTS -->
+    <div id="phaseFinal" class="section">
+      <div class="card">
+        <div class="card__title">Fin de la partie — Résultats finaux</div>
+        <div id="finalRiverCard" class="river-state">
+          <div id="finalRiverLabel">—</div>
+        </div>
+        <p style="margin:.5rem 0;">
+          Votre budget final : <strong id="finalBudget" style="font-size:1.4rem;color:var(--primary);">— UM</strong>
+        </p>
+        <p style="font-size:.9rem;color:var(--muted);">
+          Contribution moyenne sur les 5 tours : <strong id="finalAvgContrib">—</strong> UM
+        </p>
+        <hr class="divider">
+        <strong>Budgets finaux de tous les joueurs :</strong>
+        <table class="results-table" style="margin-top:.5rem;">
+          <thead><tr><th>Joueur</th><th>Budget final (UM)</th></tr></thead>
+          <tbody id="finalBudgetTbody"></tbody>
+        </table>
+        <hr class="divider">
+        <h3 style="margin-bottom:.5rem;">Courbe de Lorenz — Inégalités de richesse</h3>
+        <div id="giniDisplay" style="font-weight:600;margin-bottom:.5rem;"></div>
+        <div style="position:relative;height:380px;">
+          <canvas id="lorenzChart"></canvas>
+        </div>
+        <hr class="divider">
+        <div id="facilitatorExport" style="display:none;">
+          <button class="btn btn--outline btn--full" id="exportCsvBtn">
+            <img src="/icons/download_icon.png" style="width:1.1em;height:1.1em;vertical-align:middle;margin-right:.4rem;" alt="">
+            Exporter les données (CSV)
+          </button>
+        </div>
+        <p style="text-align:center;color:var(--muted);margin-top:1.5rem;">Merci de votre participation !</p>
+      </div>
+    </div>
+
+    <!-- LOBBY (waiting) -->
+    <div id="phaseLobby" class="section section--active">
+      <div class="card">
+        <div class="card__title">En attente…</div>
+        <div class="waiting-msg">
+          <div class="spinner"></div>
+          Connexion en cours ou partie non encore démarrée.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Facilitator persistent control panel -->
+  <div id="facControlPanel" class="fac-panel" style="display:none;">
+    <span class="fac-panel__title">
+      <img src="/icons/cloud-gaming.png" style="width:1.1rem;height:1.1rem;filter:invert(1);" alt="">
+      Facilitateur
+    </span>
+    <button class="btn btn--outline btn--sm" id="facForceAdvanceBtn" style="display:flex;align-items:center;gap:.4rem;">
+      <img src="/icons/forward.png" style="width:1em;height:1em;filter:invert(1);" alt="">
+      Forcer l'avancement
+    </button>
+  </div>
+
+  <!-- Flaticon attribution (required by license) -->
+  <div style="display:none;" aria-hidden="true">
+    Cloud gaming icons created by Ahmad Roaayala - Flaticon
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>
